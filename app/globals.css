@@ -1,0 +1,128 @@
+:root {
+  --paper: #f4ead4;
+  --paper-deep: #ecdfc3;
+  --blush: #e8cdbb;
+  --blush-deep: #dcb7a2;
+  --sage: #b8cac4;
+  --sage-deep: #9db3ad;
+  --mustard: #ddb341;
+  --mustard-deep: #c99c2b;
+  --red: #c5341f;
+  --red-deep: #9f2614;
+  --ink: #2b231f;
+  --ink-soft: #6b5a4f;
+  --brown: #9a6a55;
+  --line: rgba(43, 35, 31, 0.82);
+
+  --display: 'Fraunces Variable', Georgia, serif;
+  --hand: 'Kalam', 'Comic Sans MS', cursive;
+  --deva: 'Yatra One', 'Kalam', serif;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* print grain: soft dark noise + light flecks, like the riso-ish texture in the reference */
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .17 0 0 0 0 .13 0 0 0 0 .1 0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --flecks: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='1' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 .97 -14 0 0 0 6.3'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+html { background: var(--paper); }
+body {
+  min-height: 100dvh;
+  color: var(--ink);
+  font-family: var(--display);
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
+  background: var(--paper);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* grain sits above everything, like ink on paper */
+body::after, body::before {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  pointer-events: none;
+  z-index: 100;
+}
+body::after { background-image: var(--noise); opacity: 0.32; mix-blend-mode: multiply; }
+body::before { background-image: var(--flecks); opacity: 0.55; }
+
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+input, textarea { font: inherit; color: inherit; }
+::selection { background: var(--mustard); }
+
+.hand { font-family: var(--hand); }
+.deva { font-family: var(--deva); }
+
+/* panel fills from the reference: plain blush, pinstriped sage, ruled / gridded mustard */
+.p-blush { background-color: var(--blush); }
+.p-paper { background-color: var(--paper); }
+.p-sage {
+  background-color: var(--sage);
+  background-image: repeating-linear-gradient(90deg, transparent 0 11px, rgba(255, 250, 240, 0.42) 11px 12.2px);
+}
+.p-mustard {
+  background-color: var(--mustard);
+  background-image: repeating-linear-gradient(180deg, transparent 0 9px, rgba(255, 246, 225, 0.5) 9px 10.2px);
+}
+.p-grid {
+  background-color: var(--mustard);
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0 13px, rgba(255, 246, 225, 0.5) 13px 14.2px),
+    repeating-linear-gradient(90deg, transparent 0 13px, rgba(255, 246, 225, 0.5) 13px 14.2px);
+}
+.p-ruled {
+  background-color: #f6edd9;
+  background-image: repeating-linear-gradient(180deg, transparent 0 33px, rgba(157, 179, 173, 0.65) 33px 34px);
+  background-position: 0 6px;
+}
+
+.app {
+  max-width: 460px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: max(18px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
+  position: relative;
+}
+
+/* primary action — a red pill with a pencil edge */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; padding: 0 26px;
+  border-radius: 999px;
+  background: var(--red); color: #fbeedd;
+  border: 1.4px solid var(--ink);
+  font-family: var(--hand); font-size: 21px; font-weight: 700; letter-spacing: 0.01em;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), opacity 0.2s;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+.btn:disabled { opacity: 0.35; pointer-events: none; }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: none; border-color: transparent; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.2px; min-height: 44px; padding: 0 12px; }
+.btn.quiet { background: var(--paper); color: var(--ink); }
+
+.chip {
+  font-family: var(--hand); font-size: 17px;
+  padding: 7px 14px; border-radius: 999px;
+  border: 1.3px solid var(--line);
+  transition: background 0.2s, transform 0.15s var(--ease);
+}
+.chip:active { transform: scale(0.95); }
+.chip.on { background: var(--ink); color: var(--paper); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* 0–10 slider: a pencil line with a red bead */
+.range { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; background: transparent; margin: 0; touch-action: pan-y; }
+.range::-webkit-slider-runnable-track { height: 2px; background: var(--ink); border-radius: 2px; }
+.range::-moz-range-track { height: 2px; background: var(--ink); }
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 34px; height: 34px; margin-top: -16px; border-radius: 50%;
+  background: var(--red); border: 1.6px solid var(--ink); box-shadow: 0 3px 0 var(--ink);
+}
+.range::-moz-range-thumb { width: 34px; height: 34px; border-radius: 50%; background: var(--red); border: 1.6px solid var(--ink); }
+textarea::placeholder, input::placeholder { color: rgba(43, 35, 31, 0.38); }
