@@ -2,6 +2,7 @@
 import { motion } from 'motion/react';
 import { Scribble } from '../Ornaments';
 import { buzz } from '@/lib/client';
+import { sfx } from '@/lib/sound';
 
 export function Slider({ value, onChange, lo = '0', hi = '10' }) {
   const set = value != null;
@@ -22,7 +23,7 @@ export function Slider({ value, onChange, lo = '0', hi = '10' }) {
       <input
         type="range" min="0" max="10" step="1" className="range"
         value={value ?? 5}
-        onChange={(e) => { onChange(Number(e.target.value)); buzz(6); }}
+        onChange={(e) => { const v = Number(e.target.value); onChange(v); buzz(6); sfx.tick(v); }}
         onPointerDown={() => value == null && onChange(5)}
         aria-label="0 to 10"
       />
@@ -42,7 +43,7 @@ export function Pick({ options, value, onChange }) {
           <motion.button
             key={o}
             whileTap={{ scale: 0.98 }}
-            onClick={() => { onChange(o); buzz(8); }}
+            onClick={() => { onChange(o); buzz(8); sfx.pick(i); }}
             style={{
               textAlign: 'left', padding: '15px 6px', fontSize: 20, lineHeight: 1.25,
               borderTop: i ? '1.2px solid rgba(43,35,31,.35)' : 0,
@@ -71,7 +72,7 @@ export function ThisThat({ options, value, onChange }) {
           <motion.button
             key={o}
             whileTap={{ scale: 0.97 }}
-            onClick={() => { onChange(o); buzz(8); }}
+            onClick={() => { onChange(o); buzz(8); sfx.pick(i * 2); }}
             className={i ? 'p-sage' : 'p-blush'}
             style={{
               aspectRatio: '1 / 1.1', display: 'grid', placeItems: 'center', padding: 12,

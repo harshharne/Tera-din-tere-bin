@@ -5,6 +5,7 @@ import Logo from './Logo';
 import { PLAYERS } from '@/content/config';
 import { api, saveMe } from '@/lib/client';
 import { Star } from './Ornaments';
+import { sfx } from '@/lib/sound';
 
 export default function Gate({ onIn }) {
   const [player, setPlayer] = useState(null);
@@ -20,6 +21,7 @@ export default function Gate({ onIn }) {
       const me = { player, key: key.trim() };
       await api(me, 'auth', {});
       saveMe(me);
+      sfx.welcome();
       onIn(me);
     } catch (e) {
       setErr(e.status === 401 ? 'nope, that’s not our word' : 'couldn’t reach the server');
@@ -41,7 +43,7 @@ export default function Gate({ onIn }) {
           <motion.button
             key={p.id}
             whileTap={{ scale: 0.97 }}
-            onClick={() => setPlayer(p.id)}
+            onClick={() => { setPlayer(p.id); sfx.pick(i * 2); }}
             className={p.tone === 'blush' ? 'p-blush' : 'p-sage'}
             style={{
               aspectRatio: '3 / 4', position: 'relative', display: 'grid', placeItems: 'center',

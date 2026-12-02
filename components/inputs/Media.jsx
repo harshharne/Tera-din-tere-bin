@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { buzz } from '@/lib/client';
+import { sfx } from '@/lib/sound';
 
 // Phones take huge photos; shrink to ~1600px JPEG before upload.
 async function shrink(file) {
@@ -33,7 +34,7 @@ export function PhotoPick({ onDone, busy }) {
     const f = e.target.files?.[0];
     if (!f) return;
     const b = await shrink(f);
-    setBlob(b); setUrl(URL.createObjectURL(b)); buzz(10);
+    setBlob(b); setUrl(URL.createObjectURL(b)); buzz(10); sfx.flip();
   }
 
   return (
@@ -103,7 +104,7 @@ export function VoiceRec({ onDone, busy }) {
       };
       rec.current = r;
       r.start();
-      setSecs(0); setState('rec'); buzz(20);
+      setSecs(0); setState('rec'); buzz(20); sfx.recStart();
 
       const ac = new (window.AudioContext || window.webkitAudioContext)();
       const an = ac.createAnalyser(); an.fftSize = 256;
@@ -120,7 +121,7 @@ export function VoiceRec({ onDone, busy }) {
       setState('denied');
     }
   }
-  function stop() { rec.current?.state === 'recording' && rec.current.stop(); buzz(12); }
+  function stop() { if (rec.current?.state === 'recording') { rec.current.stop(); sfx.recStop(); } buzz(12); }
 
   const url = blob ? URL.createObjectURL(blob) : null;
 

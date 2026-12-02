@@ -6,6 +6,7 @@ import { Arch, Star, Seal } from './Ornaments';
 import { PLAYERS, partnerOf } from '@/content/config';
 import { fmtDate, mediaUrl, buzz } from '@/lib/client';
 import { syncCount } from '@/lib/score';
+import { sfx, isMuted, setMuted } from '@/lib/sound';
 
 const FILLS = ['p-blush', 'p-sage', 'p-mustard', 'p-sage', 'p-blush', 'p-blush', 'p-grid', 'p-blush', 'p-sage', 'p-blush', 'p-mustard', 'p-sage'];
 
@@ -46,7 +47,7 @@ function Tile({ d, me, today, onOpen, wide }) {
 
   return (
     <motion.button
-      onClick={() => { if (st === 'locked') { setNudge((n) => n + 1); buzz(8); } else onOpen(d); }}
+      onClick={() => { if (st === 'locked') { setNudge((n) => n + 1); buzz(8); sfx.locked(); } else { sfx.tap(); onOpen(d); } }}
       whileTap={{ scale: st === 'locked' ? 1 : 0.96 }}
       animate={nudge ? { rotate: [0, -2.5, 2.5, -1.5, 0] } : {}}
       transition={{ duration: 0.35 }}
@@ -111,6 +112,8 @@ export default function Home({ me, state, onOpen, onBook, onSwitch }) {
   const revealed = days.filter((d) => d.revealed).length;
   const sync = syncCount(days);
   const [fresh, setFresh] = useState(-1);
+  const [quiet, setQuiet] = useState(false);
+  useEffect(() => { setQuiet(isMuted()); }, []);
 
   // animate the newest mark on the title once
   useEffect(() => {
@@ -152,9 +155,16 @@ export default function Home({ me, state, onOpen, onBook, onSwitch }) {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 26, padding: '0 4px' }}>
         <button className="btn quiet" onClick={onBook} style={{ minHeight: 46, fontSize: 18 }}>the book</button>
-        <button className="hand" onClick={onSwitch} style={{ fontSize: 15, color: 'var(--ink-soft)' }}>
-          playing as {PLAYERS[me.player].name} · switch
-        </button>
+        <div className="hand" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, fontSize: 15, color: 'var(--ink-soft)' }}>
+          <button onClick={() => { const m = !quiet; setQuiet(m); setMuted(m); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M2 6h3l4-3.5v11L5 10H2z" />
+              {quiet ? <path d="M12 5.5l4 5M16 5.5l-4 5" /> : <><path d="M12 5.5c1.2 1.4 1.2 3.6 0 5" /><path d="M14.4 3.5c2.3 2.6 2.3 6.4 0 9" /></>}
+            </svg>
+            sound {quiet ? 'off' : 'on'}
+          </button>
+          <button onClick={onSwitch}>playing as {PLAYERS[me.player].name} · switch</button>
+        </div>
       </div>
     </div>
   );

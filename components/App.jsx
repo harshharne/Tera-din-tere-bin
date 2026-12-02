@@ -9,6 +9,7 @@ import Book from './Book';
 import { Seal } from './Ornaments';
 import { PLAYERS, partnerOf } from '@/content/config';
 import { api, loadMe, forgetMe } from '@/lib/client';
+import { primeSound, sfx } from '@/lib/sound';
 
 function Waiting({ me, d, onClose }) {
   const pName = PLAYERS[partnerOf(me.player)].name;
@@ -34,7 +35,7 @@ export default function App() {
   const [view, setView] = useState(null); // {kind, day}
   const [err, setErr] = useState('');
 
-  useEffect(() => { setMe(loadMe()); }, []);
+  useEffect(() => { setMe(loadMe()); primeSound(); }, []);
 
   const refresh = useCallback(async () => {
     if (!me) return;
@@ -84,7 +85,7 @@ export default function App() {
 
   return (
     <>
-      <Home me={me} state={state} onOpen={open} onBook={() => setView({ kind: 'book' })}
+      <Home me={me} state={state} onOpen={open} onBook={() => { sfx.page(); setView({ kind: 'book' }); }}
         onSwitch={() => { forgetMe(); setMe(null); setState(null); }} />
       <AnimatePresence>
         {view?.kind === 'play' && vd && (

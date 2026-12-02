@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { buzz } from '@/lib/client';
+import { sfx } from '@/lib/sound';
 
 const INKS = ['#2b231f', '#c5341f', '#51b3a2', '#ddb341', '#9a6a55'];
 const SIZES = [3, 7, 16];
@@ -37,7 +38,7 @@ export default function DoodlePad({ timer, onDone, busy }) {
   useEffect(() => {
     if (!timer || !started || left === 0) return;
     const t = setTimeout(() => setLeft((s) => s - 1), 1000);
-    if (left <= 3) buzz(10);
+    if (left <= 3) { buzz(10); sfx.count(); }
     return () => clearTimeout(t);
   }, [timer, started, left]);
 
@@ -103,7 +104,7 @@ export default function DoodlePad({ timer, onDone, busy }) {
   }
 
   // when the timer hits zero, hand it in automatically
-  useEffect(() => { if (locked && count > 0) done(); }, [locked]); // eslint-disable-line
+  useEffect(() => { if (!locked) return; sfx.timeUp(); if (count > 0) done(); }, [locked]); // eslint-disable-line
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -117,7 +118,7 @@ export default function DoodlePad({ timer, onDone, busy }) {
           {!started && (
             <motion.button
               key="start" exit={{ opacity: 0, scale: 1.1 }}
-              onClick={() => { setStarted(true); buzz(15); }}
+              onClick={() => { setStarted(true); buzz(15); sfx.tap(); }}
               style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: 'rgba(244,234,212,.75)' }}
             >
               <span className="hand" style={{ fontSize: 24, textAlign: 'center', lineHeight: 1.2 }}>

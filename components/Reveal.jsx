@@ -6,6 +6,7 @@ import { Taped, AudioDot } from './inputs/Media';
 import { PLAYERS, partnerOf } from '@/content/config';
 import { isMake, verdict } from '@/lib/score';
 import { api, mediaUrl, buzz } from '@/lib/client';
+import { sfx } from '@/lib/sound';
 
 const flippedKey = (day, p) => `13din:flipped:${day}:${p}`;
 const COVERS = ['p-sage', 'p-blush', 'p-grid', 'p-mustard', 'p-sage'];
@@ -17,7 +18,7 @@ function Val({ prompt, v, big }) {
   return <span style={{ fontSize: big ? 21 : 18, lineHeight: 1.2, fontStyle: 'italic' }}>{v}</span>;
 }
 
-function Row({ prompt, whoSaid, said, whoGuessed, guessed, v, judgeSlot }) {
+function Row({ prompt, whoSaid, said, whoGuessed, guessed, v, judgeSlot, delay = 0.35 }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderTop: '1.2px solid rgba(43,35,31,.3)' }}>
       <div style={{ padding: '12px 10px 12px 0', display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -27,7 +28,7 @@ function Row({ prompt, whoSaid, said, whoGuessed, guessed, v, judgeSlot }) {
       <div style={{ padding: '12px 0 12px 12px', borderLeft: '1.2px dashed rgba(43,35,31,.3)', display: 'flex', flexDirection: 'column', gap: 6 }}>
         <span className="hand" style={{ fontSize: 14, color: 'var(--ink-soft)' }}>{whoGuessed} guessed</span>
         <Val prompt={prompt} v={guessed} />
-        <div style={{ minHeight: 26 }}>{v && v !== 'pending' ? <Stamp v={v} /> : judgeSlot}</div>
+        <div style={{ minHeight: 26 }}>{v && v !== 'pending' ? <Stamp v={v} delay={delay} /> : judgeSlot}</div>
       </div>
     </div>
   );
@@ -78,7 +79,7 @@ function Card({ i, prompt, d, me, judges, onJudge, open, onFlip }) {
             <>
               <Row prompt={prompt} whoSaid={pName} said={theirs.self} whoGuessed={meName} guessed={mine.guess} v={vAboutThem}
                 judgeSlot={vAboutThem === 'pending' && <span className="hand" style={{ fontSize: 14, color: 'var(--ink-soft)' }}>{pName} is judging…</span>} />
-              <Row prompt={prompt} whoSaid={meName} said={mine.self} whoGuessed={pName} guessed={theirs.guess} v={vAboutMe}
+              <Row delay={0.75} prompt={prompt} whoSaid={meName} said={mine.self} whoGuessed={pName} guessed={theirs.guess} v={vAboutMe}
                 judgeSlot={vAboutMe === 'pending' && (
                   <div className="hand" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     {[['nope', 'nope'], ['close', 'close'], ['spot', 'spot on']].map(([k, l]) => (
@@ -94,7 +95,7 @@ function Card({ i, prompt, d, me, judges, onJudge, open, onFlip }) {
           {!open && (
             <motion.button
               key="cover"
-              onClick={() => { onFlip(prompt.id); buzz(12); }}
+              onClick={() => { onFlip(prompt.id); buzz(12); sfx.flip(); }}
               exit={{ rotateX: -100, opacity: 0, transition: { duration: 0.45, ease: [0.5, 0, 0.75, 0] } }}
               className={COVERS[i % COVERS.length]}
               style={{

@@ -8,6 +8,7 @@ import { PhotoPick, VoiceRec, Taped, AudioDot } from './inputs/Media';
 import { PLAYERS, partnerOf } from '@/content/config';
 import { isMake } from '@/lib/score';
 import { api, upload, loadDraft, saveDraft, clearDraft, buzz } from '@/lib/client';
+import { sfx } from '@/lib/sound';
 
 const PANEL = { slider: 'p-blush', pick: 'p-sage', thisthat: 'p-paper', open: 'p-paper', doodle: 'p-paper', photo: 'p-blush', voice: 'p-sage' };
 
@@ -78,13 +79,13 @@ function PromptStep({ prompt, me, day, ans, setAns, onNext }) {
           {make && a.self ? (
             <Made value={a.self} me={me} onRedo={() => setAns({})} />
           ) : (
-            <Answer prompt={prompt} value={value} onChange={set} me={me} day={day} onMade={(v) => { setAns({ self: v }); buzz(15); }} />
+            <Answer prompt={prompt} value={value} onChange={set} me={me} day={day} onMade={(v) => { setAns({ self: v }); buzz(15); sfx.made(); }} />
           )}
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 12, minHeight: 56 }}>
             {phase === 'guess' && <button className="btn ghost" onClick={() => setPhase('self')}>back</button>}
             {!make && phase === 'self' && (
-              <button className="btn" disabled={value == null} onClick={() => { setPhase('guess'); buzz(10); }}>now guess →</button>
+              <button className="btn" disabled={value == null} onClick={() => { setPhase('guess'); buzz(10); sfx.flip(); }}>now guess →</button>
             )}
             {!make && phase === 'guess' && <button className="btn" disabled={value == null} onClick={onNext}>next</button>}
             {make && a.self && <button className="btn" onClick={onNext}>next</button>}
@@ -164,7 +165,7 @@ export default function DayFlow({ me, d, onClose, onSealed }) {
   const prompt = prompts.find((p) => p.id === cur);
 
   async function seal() {
-    setSealing(true); setErr(''); buzz([20, 40, 30]);
+    setSealing(true); setErr(''); buzz([20, 40, 30]); sfx.seal();
     try {
       const nextPrompt = next?.text?.trim() ? next : null;
       await api(me, 'seal', { day: d.day, mood, answers, nextPrompt });
@@ -204,7 +205,7 @@ export default function DayFlow({ me, d, onClose, onSealed }) {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', border: '1.3px solid var(--line)' }}>
                   {MOODS.map((m, i) => (
                     <motion.button key={m.kind} whileTap={{ scale: 0.95 }}
-                      onClick={() => { setMood(m.kind); buzz(10); setTimeout(() => go(1), 420); }}
+                      onClick={() => { setMood(m.kind); buzz(10); sfx.mood(m.kind); setTimeout(() => go(1), 520); }}
                       className={['p-blush', 'p-sage', 'p-sage', 'p-blush'][i]}
                       style={{
                         aspectRatio: '1 / 0.92', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8,
@@ -224,10 +225,10 @@ export default function DayFlow({ me, d, onClose, onSealed }) {
             {prompt && (
               <PromptStep prompt={prompt} me={me} day={d.day} ans={answers[prompt.id]}
                 setAns={(v) => setAnswers((A) => ({ ...A, [prompt.id]: v }))}
-                onNext={() => { go(step + 1); buzz(8); }} />
+                onNext={() => { go(step + 1); buzz(8); sfx.next(); }} />
             )}
 
-            {cur === 'tomorrow' && <Tomorrow next={next} setNext={setNext} onNext={() => go(step + 1)} partner={partner} />}
+            {cur === 'tomorrow' && <Tomorrow next={next} setNext={setNext} onNext={() => { go(step + 1); sfx.next(); }} partner={partner} />}
 
             {cur === 'seal' && (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20, paddingTop: 30, textAlign: 'center' }}>

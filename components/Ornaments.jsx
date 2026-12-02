@@ -1,5 +1,7 @@
 'use client';
+import { useEffect } from 'react';
 import { motion } from 'motion/react';
+import { sfx } from '@/lib/sound';
 
 const draw = (delay = 0, duration = 0.7) => ({
   initial: { pathLength: 0, opacity: 0 },
@@ -111,6 +113,12 @@ const STAMP = {
 };
 export function Stamp({ v, delay = 0.2 }) {
   const s = STAMP[v];
+  // each stamp lands with its own little sound
+  useEffect(() => {
+    if (!s) return;
+    const id = setTimeout(() => sfx[v]?.(), delay * 1000);
+    return () => clearTimeout(id);
+  }, [v]); // eslint-disable-line
   if (!s) return null;
   return (
     <motion.span
