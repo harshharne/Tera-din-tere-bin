@@ -44,7 +44,7 @@ export default function Gate({ onIn }) {
             key={p.id}
             whileTap={{ scale: 0.97 }}
             onClick={() => { setPlayer(p.id); sfx.pick(i * 2); }}
-            className={p.tone === 'blush' ? 'p-blush' : 'p-sage'}
+            className={p.tone === 'blush' ? 'p-blush' : 'p-sage-solid'}
             style={{
               aspectRatio: '3 / 4', position: 'relative', display: 'grid', placeItems: 'center',
               borderLeft: i ? '1.4px solid var(--line)' : 0,

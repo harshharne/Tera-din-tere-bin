@@ -163,7 +163,7 @@ export default function Reveal({ me, d, onClose, onChanged }) {
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', border: '1.3px solid var(--line)' }}>
           {[['you', d.mine?.mood], [pName, d.partner?.mood]].map(([n, k], i) => (
-            <div key={n} className={i ? 'p-sage' : 'p-blush'} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderLeft: i ? '1.3px solid var(--line)' : 0 }}>
+            <div key={n} className={i ? 'p-sage-solid' : 'p-blush'} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderLeft: i ? '1.3px solid var(--line)' : 0 }}>
               {k ? <MoodGlyph kind={k} size={40} /> : null}
               <span className="hand" style={{ fontSize: 16, lineHeight: 1.15 }}>{n}<br /><b style={{ color: 'var(--red)' }}>{moodOf(k)?.label || '—'}</b></span>
             </div>
