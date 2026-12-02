@@ -48,7 +48,7 @@ export const DAYS = [
     prompts: [
       { id: 'd2-job', type: 'pick', text: 'My job in a parallel universe', options: ['Chai stall with a cult following', 'A villain’s assistant', 'Wedding DJ', 'Monk who quit on day 3'] },
       { id: 'd2-7am', type: 'open', text: 'What animal am I at 7am?' },
-      { id: 'd2-roll', type: 'photo', text: 'The 7th photo in your camera roll. No context.' },
+      { id: 'd2-view', type: 'photo', text: 'Your view right now. No tidying, no angles.' },
     ],
   },
   {
