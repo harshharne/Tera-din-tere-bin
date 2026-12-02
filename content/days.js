@@ -16,6 +16,8 @@ export const DAYS = [
   {
     day: 1,
     title: 'Pehla Din',
+    // played through YouTube's embedded player while you play this day
+    song: { id: 'Vuz9nlFPm20', title: 'Yatra Begins', by: 'Suyash Kelkar & Swapnil Kulkarni', volume: 40 },
     prompts: [
       {
         id: 'd1-drama',

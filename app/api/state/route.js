@@ -29,6 +29,7 @@ export async function GET(req) {
     return {
       ...base,
       title: c.title,
+      song: c.song || null,
       prompts: [...c.prompts, ...(custom || [])],
       mine: mySeal || null,
       partnerSealed: !!theirSeal,

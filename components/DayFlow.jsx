@@ -9,6 +9,7 @@ import { PLAYERS, partnerOf } from '@/content/config';
 import { isMake } from '@/lib/score';
 import { api, upload, loadDraft, saveDraft, clearDraft, buzz } from '@/lib/client';
 import { sfx } from '@/lib/sound';
+import Song from './Song';
 
 const PANEL = { slider: 'p-blush', pick: 'p-sage', thisthat: 'p-paper', open: 'p-paper', free: 'p-paper', doodle: 'p-paper', photo: 'p-blush', voice: 'p-sage' };
 
@@ -272,6 +273,8 @@ export default function DayFlow({ me, d, onClose, onSealed }) {
             )}
           </motion.div>
         </AnimatePresence>
+
+        {d.song && <Song song={d.song} />}
       </div>
     </motion.div>
   );
