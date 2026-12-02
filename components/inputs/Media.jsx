@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { buzz } from '@/lib/client';
-import { sfx } from '@/lib/sound';
+import { sfx, duckAmbient } from '@/lib/sound';
 
 // Phones take huge photos; shrink to ~1600px JPEG before upload.
 async function shrink(file) {
@@ -79,7 +79,7 @@ export function VoiceRec({ onDone, busy }) {
   const raf = useRef(0);
   const stream = useRef(null);
 
-  useEffect(() => () => { cancelAnimationFrame(raf.current); stream.current?.getTracks().forEach((t) => t.stop()); }, []);
+  useEffect(() => () => { cancelAnimationFrame(raf.current); stream.current?.getTracks().forEach((t) => t.stop()); duckAmbient(false); }, []);
 
   useEffect(() => {
     if (state !== 'rec') return;
@@ -89,6 +89,7 @@ export function VoiceRec({ onDone, busy }) {
   }, [state, secs]); // eslint-disable-line
 
   async function start() {
+    duckAmbient(true);
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.current = s;
@@ -101,6 +102,7 @@ export function VoiceRec({ onDone, busy }) {
         setBlob(b); setState('done');
         s.getTracks().forEach((t) => t.stop());
         cancelAnimationFrame(raf.current); setLevel(0);
+        duckAmbient(false);
       };
       rec.current = r;
       r.start();
@@ -118,6 +120,7 @@ export function VoiceRec({ onDone, busy }) {
       };
       tick();
     } catch {
+      duckAmbient(false);
       setState('denied');
     }
   }
@@ -175,7 +178,7 @@ export function AudioDot({ src, fetchSrc, big = false, label }) {
       await new Promise((res) => setTimeout(res, 30));
     }
     const el = a.current; if (!el) return;
-    if (el.paused) { await el.play().catch(() => {}); setOn(true); } else { el.pause(); setOn(false); }
+    if (el.paused) { duckAmbient(true); await el.play().catch(() => {}); setOn(true); } else { el.pause(); setOn(false); duckAmbient(false); }
   }
 
   const s = big ? 84 : 52;
@@ -194,7 +197,7 @@ export function AudioDot({ src, fetchSrc, big = false, label }) {
           <path d="M2 10 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="var(--red)" strokeWidth="2.4" vectorEffect="non-scaling-stroke" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - p} />
         </svg>
       </div>
-      {url && <audio ref={a} src={url} preload="auto" onTimeUpdate={(e) => setP(e.target.currentTime / (e.target.duration || 1))} onEnded={() => { setOn(false); setP(0); }} />}
+      {url && <audio ref={a} src={url} preload="auto" onTimeUpdate={(e) => setP(e.target.currentTime / (e.target.duration || 1))} onEnded={() => { setOn(false); setP(0); duckAmbient(false); }} />}
     </div>
   );
 }
