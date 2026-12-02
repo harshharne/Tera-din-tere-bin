@@ -156,7 +156,17 @@ export default function DayFlow({ me, d, onClose, onSealed }) {
   const [next, setNext] = useState(init.next || null);
   const [sealing, setSealing] = useState(false);
   const [err, setErr] = useState('');
+  const [sure, setSure] = useState(false);
+  const [round, setRound] = useState(0);
   const partner = PLAYERS[partnerOf(me.player)].name;
+  const started = step > 0 || mood || Object.keys(answers).length > 0;
+
+  function startOver() {
+    if (!sure) { setSure(true); setTimeout(() => setSure(false), 3000); return; }
+    clearDraft(d.day, me.player);
+    setMood(null); setAnswers({}); setNext(null); setDir(-1); setStep(0); setSure(false); setRound((r) => r + 1);
+    sfx.page();
+  }
 
   useEffect(() => { saveDraft(d.day, me.player, { step, mood, answers, next }); }, [step, mood, answers, next, d.day, me.player]);
 
@@ -191,13 +201,19 @@ export default function DayFlow({ me, d, onClose, onSealed }) {
                 style={{ height: 8, borderRadius: 99, display: 'block' }} />
             ))}
           </div>
-          <span className="hand" style={{ fontSize: 16, width: 40, textAlign: 'right' }}>{d.day}/13</span>
+          {started && !sealing ? (
+            <button className="hand" onClick={startOver} style={{ fontSize: 15, minWidth: 40, textAlign: 'right', color: sure ? 'var(--red)' : 'var(--ink-soft)' }}>
+              {sure ? 'tap again' : 'start over'}
+            </button>
+          ) : (
+            <span className="hand" style={{ fontSize: 16, width: 40, textAlign: 'right' }}>{d.day}/13</span>
+          )}
         </div>
 
         <div style={{ fontStyle: 'italic', fontSize: 18, color: 'var(--ink-soft)', marginTop: -6, textAlign: 'center' }}>{d.title}</div>
 
         <AnimatePresence mode="wait" custom={dir} initial={false}>
-          <motion.div key={cur} custom={dir} variants={slide} initial="initial" animate="animate" exit="exit">
+          <motion.div key={cur + round} custom={dir} variants={slide} initial="initial" animate="animate" exit="exit">
             {cur === 'mood' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                 <span className="hand" style={{ fontSize: 17 }}>before we start</span>
