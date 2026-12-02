@@ -38,5 +38,5 @@ Without the Redis or Blob env vars, it runs in memory, which is fine for trying 
 
 ## Sound credits
 
-- Sitar samples: FluidR3_GM soundfont by Frank Wen, via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts), CC BY 3.0.
-- Harmonium samples: [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) by Nicholaus Brosowsky, CC BY 3.0.
+- Kalimba, marimba and music-box samples: FluidR3_GM soundfont by Frank Wen, via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts), CC BY 3.0.
+- Day 1 song plays through YouTube's embedded player.

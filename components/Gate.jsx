@@ -50,7 +50,7 @@ export default function Gate({ onIn }) {
               borderLeft: i ? '1.4px solid var(--line)' : 0,
             }}
           >
-            <span className="deva" style={{ fontSize: p.name.length > 6 ? 30 : 44, color: 'var(--ink)', position: 'relative', padding: '0 10px' }}>
+            <span className="deva" style={{ fontSize: 32, color: 'var(--ink)', position: 'relative', padding: '0 10px' }}>
               {p.name}
               {player === p.id && (
                 <svg viewBox="0 0 200 80" preserveAspectRatio="none" style={{ position: 'absolute', inset: '-16px -14px', width: 'calc(100% + 28px)', height: 'calc(100% + 32px)', overflow: 'visible' }}>
