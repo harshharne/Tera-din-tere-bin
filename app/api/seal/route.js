@@ -1,4 +1,4 @@
-import { whoIs, unauthorized } from '@/lib/auth';
+import { whoIs, refuse } from '@/lib/auth';
 import { keys, get, set } from '@/lib/store';
 import { currentDay } from '@/lib/days';
 import { partnerOf, TOTAL_DAYS } from '@/content/config';
@@ -8,8 +8,8 @@ export const dynamic = 'force-dynamic';
 const PROMPT_TYPES = ['open', 'slider', 'thisthat', 'doodle', 'photo', 'voice'];
 
 export async function POST(req) {
-  const me = whoIs(req);
-  if (!me) return unauthorized();
+  const me = await whoIs(req);
+  if (typeof me !== 'string') return refuse(me);
   const { day, mood, answers, nextPrompt } = await req.json();
 
   if (!Number.isInteger(day) || day < 1 || day > TOTAL_DAYS || day > currentDay()) {

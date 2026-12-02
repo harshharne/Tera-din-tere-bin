@@ -1,9 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import Logo from './Logo';
 import { PLAYERS } from '@/content/config';
-import { api, saveMe } from '@/lib/client';
+import { api, saveMe, deviceId } from '@/lib/client';
 import { Star } from './Ornaments';
 import { sfx } from '@/lib/sound';
 
@@ -12,6 +12,10 @@ export default function Gate({ onIn }) {
   const [key, setKey] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [seats, setSeats] = useState({});
+  useEffect(() => {
+    fetch(`/api/seats?d=${encodeURIComponent(deviceId())}`, { cache: 'no-store' }).then((r) => r.json()).then(setSeats).catch(() => {});
+  }, []);
 
   async function go(e) {
     e?.preventDefault();
@@ -24,7 +28,7 @@ export default function Gate({ onIn }) {
       sfx.welcome();
       onIn(me);
     } catch (e) {
-      setErr(e.status === 401 ? 'nope, that’s not our word' : e.status === 'vercel' ? 'Vercel is asking for a login — turn off Deployment Protection' : 'couldn’t reach the server');
+      setErr(e.status === 403 ? e.message : e.status === 401 ? 'nope, that’s not our word' : e.status === 'vercel' ? 'Vercel is asking for a login — turn off Deployment Protection' : 'couldn’t reach the server');
     } finally { setBusy(false); }
   }
 
@@ -43,13 +47,18 @@ export default function Gate({ onIn }) {
           <motion.button
             key={p.id}
             whileTap={{ scale: 0.97 }}
+            disabled={seats[p.id] === 'taken'}
             onClick={() => { setPlayer(p.id); sfx.pick(i * 2); }}
             className={p.tone === 'blush' ? 'p-blush' : 'p-sage-solid'}
             style={{
               aspectRatio: '3 / 4', position: 'relative', display: 'grid', placeItems: 'center',
               borderLeft: i ? '1.4px solid var(--line)' : 0,
+              opacity: seats[p.id] === 'taken' ? 0.45 : 1,
             }}
           >
+            {seats[p.id] === 'taken' && (
+              <span className="hand" style={{ position: 'absolute', bottom: 14, left: 0, right: 0, textAlign: 'center', fontSize: 15 }}>already playing</span>
+            )}
             <span className="deva" style={{ fontSize: 32, color: 'var(--ink)', position: 'relative', padding: '0 10px' }}>
               {p.name}
               {player === p.id && (

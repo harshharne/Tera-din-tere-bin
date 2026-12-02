@@ -107,7 +107,7 @@ function Tile({ d, me, today, onOpen, wide }) {
   );
 }
 
-export default function Home({ me, state, onOpen, onBook, onSwitch }) {
+export default function Home({ me, state, onOpen, onBook }) {
   const { today, days } = state;
   const revealed = days.filter((d) => d.revealed).length;
   const sync = syncCount(days);
@@ -163,7 +163,7 @@ export default function Home({ me, state, onOpen, onBook, onSwitch }) {
             </svg>
             sound {quiet ? 'off' : 'on'}
           </button>
-          <button onClick={onSwitch}>playing as {PLAYERS[me.player].name} · switch</button>
+          <span>playing as {PLAYERS[me.player].name}</span>
         </div>
       </div>
     </div>

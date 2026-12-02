@@ -1,4 +1,4 @@
-import { whoIs, unauthorized } from '@/lib/auth';
+import { whoIs, refuse } from '@/lib/auth';
 import { keys, mget } from '@/lib/store';
 import { currentDay, dateOfDay } from '@/lib/days';
 import { DAYS } from '@/content/days';
@@ -9,8 +9,8 @@ export const dynamic = 'force-dynamic';
 // One call feeds the whole app. Partner's answers are only ever sent
 // once BOTH of you have sealed that day — no peeking in devtools.
 export async function GET(req) {
-  const me = whoIs(req);
-  if (!me) return unauthorized();
+  const me = await whoIs(req);
+  if (typeof me !== 'string') return refuse(me);
   const them = partnerOf(me);
   const today = currentDay();
 

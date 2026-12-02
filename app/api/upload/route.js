@@ -1,5 +1,5 @@
 import { put } from '@vercel/blob';
-import { whoIs, unauthorized } from '@/lib/auth';
+import { whoIs, refuse } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,8 +9,8 @@ const devMedia = globalThis.__din13media || (globalThis.__din13media = new Map()
 // Doodles, photos and voice notes go into a PRIVATE Vercel Blob store.
 // They're only readable back through /api/media with your secret word.
 export async function POST(req) {
-  const me = whoIs(req);
-  if (!me) return unauthorized();
+  const me = await whoIs(req);
+  if (typeof me !== 'string') return refuse(me);
   const form = await req.formData();
   const file = form.get('file');
   const day = Number(form.get('day'));

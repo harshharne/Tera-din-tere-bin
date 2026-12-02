@@ -7,7 +7,7 @@ import DoodlePad from './inputs/DoodlePad';
 import { PhotoPick, VoiceRec, Taped, AudioDot } from './inputs/Media';
 import { PLAYERS, partnerOf } from '@/content/config';
 import { isMake } from '@/lib/score';
-import { api, upload, loadDraft, saveDraft, clearDraft, buzz } from '@/lib/client';
+import { api, upload, loadDraft, saveDraft, clearDraft, buzz, mediaUrl } from '@/lib/client';
 import { sfx } from '@/lib/sound';
 import Song from './Song';
 
@@ -98,7 +98,7 @@ function PromptStep({ prompt, me, day, ans, setAns, onNext }) {
 }
 
 function Made({ value, me, onRedo }) {
-  const local = value.ref ? `/api/media?ref=${encodeURIComponent(value.ref)}&p=${me.player}&k=${encodeURIComponent(me.key || '')}` : null;
+  const local = value.ref ? mediaUrl(me, value.ref) : null;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {value.type?.startsWith('audio') ? <AudioDot fetchSrc={local} big /> : <Taped src={local} tilt={1.2} />}

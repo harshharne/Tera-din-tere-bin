@@ -1,7 +1,8 @@
-import { whoIs, unauthorized } from '@/lib/auth';
+import { whoIs, refuse } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req) {
-  return whoIs(req) ? Response.json({ ok: true }) : unauthorized();
+  const me = await whoIs(req);
+  return typeof me === 'string' ? Response.json({ ok: true }) : refuse(me);
 }
