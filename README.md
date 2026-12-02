@@ -35,3 +35,8 @@ Without the Redis or Blob env vars, it runs in memory, which is fine for trying 
 - `content/days.js`: all 13 days. Day 1 is final; days 2–13 are drafts.
 - `content/config.js`: player names.
 - Prompt types: `slider`, `pick`, `thisthat`, `open` (guessing), and `doodle`, `photo`, `voice` (you both make one).
+
+## Sound credits
+
+- Sitar samples: FluidR3_GM soundfont by Frank Wen, via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts), CC BY 3.0.
+- Harmonium samples: [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) by Nicholaus Brosowsky, CC BY 3.0.
