@@ -11,8 +11,10 @@ import { PLAYERS, partnerOf } from '@/content/config';
 import { api, loadMe, forgetMe } from '@/lib/client';
 import { primeSound, sfx } from '@/lib/sound';
 
-function Waiting({ me, d, onClose }) {
+function Waiting({ me, d, onClose, onRedo }) {
   const pName = PLAYERS[partnerOf(me.player)].name;
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}
       style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(43,35,31,.28)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
@@ -24,6 +26,15 @@ function Waiting({ me, d, onClose }) {
         <h2 style={{ margin: 0, fontWeight: 430, fontSize: 26, fontVariationSettings: "'SOFT' 100, 'WONK' 1" }}>Yours is sealed.</h2>
         <p className="hand" style={{ margin: 0, fontSize: 19 }}>day {d.day} opens the moment {pName} seals theirs. maybe nudge them?</p>
         <button className="btn quiet" onClick={onClose} style={{ marginTop: 6 }}>okay</button>
+        <button className="hand" disabled={busy} style={{ fontSize: 16, color: 'var(--ink-soft)', textDecoration: 'underline', textUnderlineOffset: 3 }}
+          onClick={async () => {
+            setBusy(true); setErr('');
+            try { await api(me, 'unseal', { day: d.day }); onRedo(d.day); }
+            catch (e) { setErr(e.message); setBusy(false); }
+          }}>
+          {busy ? 'unsealing…' : 'unseal & play it again'}
+        </button>
+        {err && <p className="hand" style={{ margin: 0, color: 'var(--red)', fontSize: 16 }}>{err}</p>}
       </motion.div>
     </motion.div>
   );
@@ -97,7 +108,14 @@ export default function App() {
             }} />
         )}
         {view?.kind === 'reveal' && vd && <Reveal key="reveal" me={me} d={vd} onClose={close} onChanged={refresh} />}
-        {view?.kind === 'waiting' && vd && <Waiting key="wait" me={me} d={vd} onClose={close} />}
+        {view?.kind === 'waiting' && vd && (
+          <Waiting key="wait" me={me} d={vd} onClose={close}
+            onRedo={async (n) => {
+              try { localStorage.removeItem(`13din:draft:${n}:${me.player}`); } catch {}
+              const s = await api(me, 'state'); setState(s);
+              setView({ kind: 'play', day: n });
+            }} />
+        )}
         {view?.kind === 'book' && <Book key="book" me={me} state={state} onClose={close} />}
       </AnimatePresence>
     </>
