@@ -24,7 +24,7 @@ export default function Gate({ onIn }) {
       sfx.welcome();
       onIn(me);
     } catch (e) {
-      setErr(e.status === 401 ? 'nope, that’s not our word' : 'couldn’t reach the server');
+      setErr(e.status === 401 ? 'nope, that’s not our word' : e.status === 'vercel' ? 'Vercel is asking for a login — turn off Deployment Protection' : 'couldn’t reach the server');
     } finally { setBusy(false); }
   }
 
