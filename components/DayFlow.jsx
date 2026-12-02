@@ -10,7 +10,7 @@ import { isMake } from '@/lib/score';
 import { api, upload, loadDraft, saveDraft, clearDraft, buzz } from '@/lib/client';
 import { sfx } from '@/lib/sound';
 
-const PANEL = { slider: 'p-blush', pick: 'p-sage', thisthat: 'p-paper', open: 'p-paper', doodle: 'p-paper', photo: 'p-blush', voice: 'p-sage' };
+const PANEL = { slider: 'p-blush', pick: 'p-sage', thisthat: 'p-paper', open: 'p-paper', free: 'p-paper', doodle: 'p-paper', photo: 'p-blush', voice: 'p-sage' };
 
 const slide = {
   initial: (dir) => ({ x: dir > 0 ? 60 : -60, opacity: 0 }),
@@ -35,7 +35,7 @@ export function Answer({ prompt, value, onChange, me, day, onMade }) {
       {t === 'slider' && <Slider value={value} onChange={onChange} lo={prompt.lo} hi={prompt.hi} />}
       {t === 'pick' && <Pick options={prompt.options} value={value} onChange={onChange} />}
       {t === 'thisthat' && <ThisThat options={prompt.options} value={value} onChange={onChange} />}
-      {t === 'open' && <Words value={value} onChange={onChange} />}
+      {(t === 'open' || t === 'free') && <Words value={value} onChange={onChange} />}
       {t === 'doodle' && <DoodlePad timer={prompt.timer} onDone={made} busy={busy} />}
       {t === 'photo' && <PhotoPick onDone={made} busy={busy} />}
       {t === 'voice' && <VoiceRec onDone={made} busy={busy} />}

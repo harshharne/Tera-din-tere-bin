@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { MoodGlyph, MOODS, Stamp, Star } from './Ornaments';
 import { Taped, AudioDot } from './inputs/Media';
 import { PLAYERS, partnerOf } from '@/content/config';
-import { isMake, verdict } from '@/lib/score';
+import { isMake, verdict, similarity } from '@/lib/score';
 import { api, mediaUrl, buzz } from '@/lib/client';
 import { sfx } from '@/lib/sound';
 
@@ -14,11 +14,11 @@ const COVERS = ['p-sage', 'p-blush', 'p-grid', 'p-mustard', 'p-sage'];
 function Val({ prompt, v, big }) {
   if (v == null || v === '') return <span className="hand" style={{ color: 'var(--ink-soft)' }}>—</span>;
   if (prompt.type === 'slider') return <span style={{ fontSize: big ? 44 : 34, lineHeight: 1, fontVariationSettings: "'WONK' 1, 'opsz' 144" }}>{v}</span>;
-  if (prompt.type === 'open') return <span className="hand" style={{ fontSize: big ? 23 : 20, lineHeight: 1.2 }}>{v}</span>;
+  if (prompt.type === 'open' || prompt.type === 'free') return <span className="hand" style={{ fontSize: big ? 23 : 20, lineHeight: 1.2 }}>{v}</span>;
   return <span style={{ fontSize: big ? 21 : 18, lineHeight: 1.2, fontStyle: 'italic' }}>{v}</span>;
 }
 
-function Row({ prompt, whoSaid, said, whoGuessed, guessed, v, judgeSlot, delay = 0.35 }) {
+function Row({ prompt, whoSaid, said, whoGuessed, guessed, v, judgeSlot, override, delay = 0.35 }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderTop: '1.2px solid rgba(43,35,31,.3)' }}>
       <div style={{ padding: '12px 10px 12px 0', display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -29,6 +29,10 @@ function Row({ prompt, whoSaid, said, whoGuessed, guessed, v, judgeSlot, delay =
         <span className="hand" style={{ fontSize: 14, color: 'var(--ink-soft)' }}>{whoGuessed} guessed</span>
         <Val prompt={prompt} v={guessed} />
         <div style={{ minHeight: 26 }}>{v && v !== 'pending' ? <Stamp v={v} delay={delay} /> : judgeSlot}</div>
+        {prompt.type === 'free' && said != null && guessed != null && (
+          <span className="hand" style={{ fontSize: 13, color: 'var(--ink-soft)' }}>{Math.round(similarity(said, guessed) * 100)}% the same words</span>
+        )}
+        {override}
       </div>
     </div>
   );
@@ -80,6 +84,12 @@ function Card({ i, prompt, d, me, judges, onJudge, open, onFlip }) {
               <Row prompt={prompt} whoSaid={pName} said={theirs.self} whoGuessed={meName} guessed={mine.guess} v={vAboutThem}
                 judgeSlot={vAboutThem === 'pending' && <span className="hand" style={{ fontSize: 14, color: 'var(--ink-soft)' }}>{pName} is judging…</span>} />
               <Row delay={0.75} prompt={prompt} whoSaid={meName} said={mine.self} whoGuessed={pName} guessed={theirs.guess} v={vAboutMe}
+                override={prompt.type === 'free' && vAboutMe !== 'sync' && (
+                  <motion.button whileTap={{ scale: 0.92 }} onClick={() => onJudge(prompt.id, 'spot')} className="hand"
+                    style={{ fontSize: 14, alignSelf: 'flex-start', textDecoration: 'underline', textUnderlineOffset: 3, color: 'var(--red)' }}>
+                    same thing, really ✓
+                  </motion.button>
+                )}
                 judgeSlot={vAboutMe === 'pending' && (
                   <div className="hand" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     {[['nope', 'nope'], ['close', 'close'], ['spot', 'spot on']].map(([k, l]) => (

@@ -4,6 +4,7 @@
 //   pick     — one of `options`.
 //   thisthat — one of two `options`.
 //   open     — words. The person it's about judges the guess.
+//   free     — words, scored automatically by how similar the guess is (they can still overrule).
 //   doodle   — both draw (optional `timer` in seconds). No guessing.
 //   photo    — both send a photo. No guessing.
 //   voice    — both send a voice note (max 60s). No guessing.
@@ -25,14 +26,8 @@ export const DAYS = [
       },
       {
         id: 'd1-arrest',
-        type: 'pick',
+        type: 'free',
         text: 'If I got arrested today, the charge would be…',
-        options: [
-          'Fighting a shopkeeper over ₹10',
-          'Kidnapping a street dog',
-          'Singing in public, badly',
-          '“It was a misunderstanding”',
-        ],
       },
       {
         id: 'd1-draw',
