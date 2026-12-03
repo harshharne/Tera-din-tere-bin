@@ -76,13 +76,14 @@ export const MOODS = [
 ];
 
 // hand-drawn loop around a chosen thing
-export function Scribble({ color = 'var(--red)' }) {
+export function Scribble({ color = 'var(--red)', dashed = false }) {
   return (
     <svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden
       style={{ position: 'absolute', inset: '-8px -10px', width: 'calc(100% + 20px)', height: 'calc(100% + 16px)', overflow: 'visible', pointerEvents: 'none' }}>
       <motion.path
         d="M30 8 C90 -2 190 4 194 28 C198 52 110 60 50 55 C8 52 2 34 10 22 C18 10 60 4 120 6"
         fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round" vectorEffect="non-scaling-stroke"
+        strokeDasharray={dashed ? '6 6' : undefined}
         initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       />
     </svg>
@@ -108,6 +109,7 @@ export function Seal({ size = 120, label = '13' }) {
 // rubber stamp for reveal verdicts
 const STAMP = {
   sync: { text: 'in sync', color: 'var(--red)' },
+  second: { text: '2nd guess!', color: 'var(--red-deep)' },
   close: { text: 'so close', color: 'var(--mustard-deep)' },
   miss: { text: 'noted ✎', color: 'var(--ink-soft)' },
 };

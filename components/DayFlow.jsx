@@ -6,7 +6,7 @@ import { Slider, Pick, ThisThat, Words } from './inputs/Choice';
 import DoodlePad from './inputs/DoodlePad';
 import { PhotoPick, VoiceRec, Taped, AudioDot } from './inputs/Media';
 import { PLAYERS, partnerOf } from '@/content/config';
-import { isMake } from '@/lib/score';
+import { isMake, forP, allowsSecond } from '@/lib/score';
 import { api, upload, loadDraft, saveDraft, clearDraft, buzz, mediaUrl } from '@/lib/client';
 import { sfx } from '@/lib/sound';
 import Song from './Song';
@@ -19,7 +19,7 @@ const slide = {
   exit: (dir) => ({ x: dir > 0 ? -60 : 60, opacity: 0, transition: { duration: 0.16 } }),
 };
 
-export function Answer({ prompt, value, onChange, me, day, onMade }) {
+export function Answer({ prompt, value, onChange, me, day, onMade, alt }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   async function made(blob) {
@@ -33,8 +33,8 @@ export function Answer({ prompt, value, onChange, me, day, onMade }) {
   const t = prompt.type;
   return (
     <>
-      {t === 'slider' && <Slider value={value} onChange={onChange} lo={prompt.lo} hi={prompt.hi} />}
-      {t === 'pick' && <Pick options={prompt.options} value={value} onChange={onChange} />}
+      {t === 'slider' && <Slider value={value} onChange={onChange} lo={prompt.lo} hi={prompt.hi} alt={alt} />}
+      {t === 'pick' && <Pick options={prompt.options} value={value} onChange={onChange} alt={alt} />}
       {t === 'thisthat' && <ThisThat options={prompt.options} value={value} onChange={onChange} />}
       {(t === 'open' || t === 'free') && <Words value={value} onChange={onChange} />}
       {t === 'doodle' && <DoodlePad timer={prompt.timer} onDone={made} busy={busy} />}
@@ -45,15 +45,23 @@ export function Answer({ prompt, value, onChange, me, day, onMade }) {
   );
 }
 
-function PromptStep({ prompt, me, day, ans, setAns, onNext }) {
-  const partner = PLAYERS[partnerOf(me.player)].name;
-  const make = isMake(prompt);
+function PromptStep({ prompt: raw, me, day, ans, setAns, onNext }) {
+  const pid = partnerOf(me.player);
+  const partner = PLAYERS[pid].name;
+  const make = isMake(raw);
   const [phase, setPhase] = useState(ans?.self != null && !make ? 'guess' : 'self');
+  const [slot, setSlot] = useState('guess'); // which guess you're editing: 'guess' | 'guess2'
   const a = ans || {};
-  const value = phase === 'self' ? a.self : a.guess;
-  const by = prompt.by ? PLAYERS[prompt.by]?.name : null;
+  // your own version of the prompt when answering, theirs when guessing
+  const prompt = forP(raw, phase === 'guess' ? pid : me.player);
+  const second = phase === 'guess' && allowsSecond(raw);
+  const key = phase === 'self' ? 'self' : slot;
+  const value = a[key];
+  const alt = phase === 'guess' ? (slot === 'guess' ? a.guess2 : a.guess) : undefined;
+  const by = raw.by ? PLAYERS[raw.by]?.name : null;
 
-  const set = (v) => setAns({ ...a, [phase]: v });
+  const set = (v) => setAns({ ...a, [key]: v });
+  const short = (v) => (v == null || v === '' ? '—' : String(v).length > 7 ? String(v).slice(0, 6) + '…' : String(v));
 
   return (
     <div style={{ perspective: 1400 }}>
@@ -77,18 +85,30 @@ function PromptStep({ prompt, me, day, ans, setAns, onNext }) {
             {prompt.text}
           </h2>
 
+          {second && (
+            <div style={{ display: 'flex', gap: 8, marginTop: -4 }}>
+              {[['guess', '1st guess'], ['guess2', '2nd guess']].map(([k, l]) => (
+                <button key={k} className={`chip ${slot === k ? 'on' : ''}`} onClick={() => { setSlot(k); sfx.tap(); }}
+                  style={{ display: 'inline-flex', gap: 6, alignItems: 'baseline', whiteSpace: 'nowrap', maxWidth: '50%', overflow: 'hidden' }}>
+                  {l}
+                  <span style={{ fontSize: 13, opacity: 0.75 }}>{k === 'guess2' && a.guess2 == null ? 'optional' : short(a[k])}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
           {make && a.self ? (
             <Made value={a.self} me={me} onRedo={() => setAns({})} />
           ) : (
-            <Answer prompt={prompt} value={value} onChange={set} me={me} day={day} onMade={(v) => { setAns({ self: v }); buzz(15); sfx.made(); }} />
+            <Answer key={key} prompt={prompt} value={value} alt={alt} onChange={set} me={me} day={day} onMade={(v) => { setAns({ self: v }); buzz(15); sfx.made(); }} />
           )}
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 12, minHeight: 56 }}>
-            {phase === 'guess' && <button className="btn ghost" onClick={() => setPhase('self')}>back</button>}
+            {phase === 'guess' && <button className="btn ghost" onClick={() => { setPhase('self'); setSlot('guess'); }}>back</button>}
             {!make && phase === 'self' && (
-              <button className="btn" disabled={value == null} onClick={() => { setPhase('guess'); buzz(10); sfx.flip(); }}>now guess →</button>
+              <button className="btn" disabled={value == null} onClick={() => { setPhase('guess'); setSlot('guess'); buzz(10); sfx.flip(); }}>now guess →</button>
             )}
-            {!make && phase === 'guess' && <button className="btn" disabled={value == null} onClick={onNext}>next</button>}
+            {!make && phase === 'guess' && <button className="btn" disabled={a.guess == null} onClick={onNext}>next</button>}
             {make && a.self && <button className="btn" onClick={onNext}>next</button>}
           </div>
         </motion.div>
@@ -108,12 +128,46 @@ function Made({ value, me, onRedo }) {
 }
 
 const NEXT_TYPES = [
-  ['open', 'words'], ['slider', '0–10'], ['thisthat', 'this or that'], ['doodle', 'doodle'], ['photo', 'photo'], ['voice', 'voice'],
+  ['free', 'words'], ['slider', '0–10'], ['thisthat', 'this or that'], ['doodle', 'doodle'], ['photo', 'photo'], ['voice', 'voice'],
 ];
 
-function Tomorrow({ next, setNext, onNext, partner }) {
-  const n = next || { type: 'open', text: '', options: ['', ''] };
-  const ok = n.text.trim() && (n.type !== 'thisthat' || (n.options[0].trim() && n.options[1].trim()));
+// Cue cards for writing a question: sentence starters, and topics that drop in a ready question.
+const STARTERS = [
+  { l: 'Would I rather…', text: 'Would I rather ', type: 'thisthat' },
+  { l: 'Rate me 0–10', text: 'How ____ am I, honestly?', type: 'slider' },
+  { l: 'What would I do if…', text: 'What would I do if ', type: 'free' },
+  { l: 'My secret…', text: 'My secret ', type: 'free' },
+  { l: 'The worst ___ I’ve ever…', text: 'The worst ____ I’ve ever ____', type: 'free' },
+  { l: 'If I were a…', text: 'If I were a ____, I’d be…', type: 'free' },
+  { l: 'Draw…', text: 'Draw ', type: 'doodle' },
+  { l: 'Photo of…', text: 'Send a photo of ', type: 'photo' },
+  { l: 'Voice note…', text: 'Voice note: ', type: 'voice' },
+];
+const TOPICS = [
+  { l: 'food', text: 'The dish I’d fight someone for', type: 'free' },
+  { l: 'childhood', text: 'My most embarrassing school moment, in 5 words', type: 'free' },
+  { l: 'travel', text: 'Where I’d teleport to right now', type: 'free' },
+  { l: 'fears', text: 'The silliest thing I’m scared of', type: 'free' },
+  { l: 'music', text: 'The song I scream in the shower', type: 'free' },
+  { l: 'money', text: 'The first stupid thing I’d buy with ₹1 crore', type: 'free' },
+  { l: 'habits', text: 'My weirdest daily habit', type: 'free' },
+  { l: 'movies', text: 'A film I’ve watched way too many times', type: 'free' },
+  { l: 'superpowers', text: 'The superpower I’d misuse on day one', type: 'free' },
+  { l: 'family', text: 'Who in my family am I most like?', type: 'free' },
+  { l: 'us', text: 'The first thing I noticed about you', type: 'free' },
+  { l: 'mornings', text: 'How bad am I at waking up?', type: 'slider' },
+  { l: 'texting', text: 'Pick one forever', type: 'thisthat', options: ['Call', 'Text'] },
+  { l: 'dreams', text: 'A job I’d do if money didn’t matter', type: 'free' },
+  { l: 'chaos', text: 'Draw me in my most chaotic moment', type: 'doodle' },
+  { l: 'right now', text: 'What’s in your hand right now?', type: 'photo' },
+];
+const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+
+function Tomorrow({ next, setNext, onNext }) {
+  const n = next || { type: 'free', text: '', options: ['', ''] };
+  const ok = n.text.trim() && (n.type !== 'thisthat' || (n.options?.[0]?.trim() && n.options?.[1]?.trim()));
+  const [deal, setDeal] = useState(() => ({ s: shuffle(STARTERS).slice(0, 3), t: shuffle(TOPICS).slice(0, 5) }));
+  const use = (c) => { setNext({ ...n, type: c.type, text: c.text, options: c.options || n.options || ['', ''] }); sfx.pick(2); };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <span className="hand" style={{ fontSize: 17 }}>your turn to ask</span>
@@ -123,6 +177,21 @@ function Tomorrow({ next, setNext, onNext, partner }) {
       <p className="hand" style={{ margin: '-8px 0 0', fontSize: 17, color: 'var(--ink-soft)' }}>
         you’ll both answer it, and guess each other. inside jokes encouraged.
       </p>
+
+      <div className="p-blush" style={{ border: '1.3px solid var(--line)', padding: '12px 12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="hand" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: 16 }}>
+          <span>stuck? steal a cue</span>
+          <button onClick={() => { setDeal({ s: shuffle(STARTERS).slice(0, 3), t: shuffle(TOPICS).slice(0, 5) }); sfx.flip(); }} style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>shuffle ↻</button>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {deal.s.map((c) => <button key={c.l} className="chip" onClick={() => use(c)} style={{ background: 'var(--paper)', fontSize: 15 }}>{c.l}</button>)}
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+          <span className="hand" style={{ fontSize: 14, color: 'var(--ink-soft)' }}>about:</span>
+          {deal.t.map((c) => <button key={c.l} className="chip" onClick={() => use(c)} style={{ fontSize: 15, padding: '4px 11px' }}>#{c.l}</button>)}
+        </div>
+      </div>
+
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         {NEXT_TYPES.map(([t, l]) => (
           <button key={t} className={`chip ${n.type === t ? 'on' : ''}`} onClick={() => setNext({ ...n, type: t })}>{l}</button>
@@ -132,8 +201,8 @@ function Tomorrow({ next, setNext, onNext, partner }) {
       {n.type === 'thisthat' && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           {[0, 1].map((i) => (
-            <input key={i} value={n.options[i]} placeholder={i ? 'that' : 'this'} className="hand"
-              onChange={(e) => { const o = [...n.options]; o[i] = e.target.value.slice(0, 40); setNext({ ...n, options: o }); }}
+            <input key={i} value={n.options?.[i] || ''} placeholder={i ? 'that' : 'this'} className="hand"
+              onChange={(e) => { const o = [...(n.options || ['', ''])]; o[i] = e.target.value.slice(0, 40); setNext({ ...n, options: o }); }}
               style={{ fontSize: 20, padding: '10px 12px', border: '1.3px solid var(--line)', background: i ? 'var(--sage)' : 'var(--blush)', outline: 'none', width: '100%', minWidth: 0 }} />
           ))}
         </div>
@@ -245,7 +314,7 @@ export default function DayFlow({ me, d, onClose, onSealed }) {
                 onNext={() => { go(step + 1); buzz(8); sfx.next(); }} />
             )}
 
-            {cur === 'tomorrow' && <Tomorrow next={next} setNext={setNext} onNext={() => { go(step + 1); sfx.next(); }} partner={partner} />}
+            {cur === 'tomorrow' && <Tomorrow next={next} setNext={setNext} onNext={() => { go(step + 1); sfx.next(); }} />}
 
             {cur === 'seal' && (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20, paddingTop: 30, textAlign: 'center' }}>

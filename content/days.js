@@ -9,7 +9,7 @@
 //   photo    — both send a photo. No guessing.
 //   voice    — both send a voice note (max 60s). No guessing.
 //
-// Day 1 is final. Days 2–13 are DRAFTS — we'll rewrite them around who you two are.
+// Days 1–3 are final. Days 4–13 are DRAFTS — we'll rewrite them around who you two are.
 // Each night you can also each leave one prompt for tomorrow from inside the game.
 
 export const DAYS = [
@@ -50,11 +50,55 @@ export const DAYS = [
   },
   {
     day: 3,
-    title: 'Crimes & Grudges',
+    title: 'Sitare',
+    // horoscopes for Fri 4 Dec 2026 — हर्षवर्धन is Cancer ♋, रमा is Aquarius ♒.
+    // Prompts with { h, u } show each of you your own version; `label` is what the reveal shows.
+    song: { id: 'GAHlAcsLlJY', title: 'Hoshwalon Ko Khabar Kya', by: 'Jagjit Singh', volume: 40 },
     prompts: [
-      { id: 'd3-grudge', type: 'open', text: 'The pettiest grudge I’m still holding' },
-      { id: 'd3-crack', type: 'pick', text: 'How long before I crack under interrogation?', options: ['10 seconds', 'An hour', 'Never', 'I’d confess to things I didn’t do'] },
-      { id: 'd3-laugh', type: 'voice', text: 'Your best villain laugh. Commit to it.' },
+      {
+        id: 'd3-obey',
+        type: 'slider',
+        label: 'Odds I obey my horoscope today',
+        text: {
+          h: 'My horoscope (♋ Cancer) says: speak up today, no hiding in my shell. Odds I actually do it?',
+          u: 'My horoscope (♒ Aquarius) says: go slow, keep the day light. Odds I actually chill?',
+        },
+        lo: { h: 'crab in shell', u: 'chaos goblin' },
+        hi: { h: 'loudspeaker', u: 'full sloth' },
+      },
+      {
+        id: 'd3-power',
+        type: 'pick',
+        label: 'My sign’s secret superpower',
+        text: {
+          h: 'My secret ♋ Cancer superpower',
+          u: 'My secret ♒ Aquarius superpower',
+        },
+        options: {
+          h: ['Crying at a reel in 4 seconds flat', 'Remembering a fight from 2019, word for word', 'Mothering strangers in public', 'Becoming a blanket burrito'],
+          u: ['Being weird on purpose', 'Saying “I’m detached” while caring a lot', '47 open tabs of random facts', 'Saving the world, forgetting to reply'],
+        },
+      },
+      {
+        id: 'd3-evening',
+        type: 'free',
+        text: 'The stars are shipping us tonight. My ideal evening, just us two, is…',
+      },
+      {
+        id: 'd3-orders',
+        type: 'free',
+        label: 'What the stars want from me today',
+        text: {
+          h: 'The stars say I should learn something new with you. What do I want us to learn?',
+          u: 'The stars say I owe someone a sorry today. Who’s getting it?',
+        },
+      },
+      {
+        id: 'd3-sign',
+        type: 'doodle',
+        text: 'Draw the other one as their sign — ♋ a crab or ♒ a water-bearer. 30 seconds.',
+        timer: 30,
+      },
     ],
   },
   {

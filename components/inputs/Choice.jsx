@@ -4,7 +4,7 @@ import { Scribble } from '../Ornaments';
 import { buzz } from '@/lib/client';
 import { sfx } from '@/lib/sound';
 
-export function Slider({ value, onChange, lo = '0', hi = '10' }) {
+export function Slider({ value, onChange, lo = '0', hi = '10', alt }) {
   const set = value != null;
   return (
     <div className="p-blush" style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '18px 18px 14px', border: '1.3px solid var(--line)' }}>
@@ -20,6 +20,7 @@ export function Slider({ value, onChange, lo = '0', hi = '10' }) {
       >
         {set ? value : '?'}
       </motion.div>
+      {alt != null && <div className="hand" style={{ textAlign: 'center', fontSize: 15, color: 'var(--ink-soft)', marginTop: -8 }}>your other guess: {alt}</div>}
       <input
         type="range" min="0" max="10" step="1" className="range"
         value={value ?? 5}
@@ -34,7 +35,7 @@ export function Slider({ value, onChange, lo = '0', hi = '10' }) {
   );
 }
 
-export function Pick({ options, value, onChange }) {
+export function Pick({ options, value, onChange, alt }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
       {options.map((o, i) => {
@@ -55,6 +56,7 @@ export function Pick({ options, value, onChange }) {
             <span style={{ position: 'relative' }}>
               {o}
               {on && <Scribble />}
+              {!on && alt === o && <Scribble dashed color="var(--mustard-deep)" />}
             </span>
           </motion.button>
         );

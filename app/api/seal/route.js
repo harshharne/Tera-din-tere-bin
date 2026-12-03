@@ -5,7 +5,7 @@ import { partnerOf, TOTAL_DAYS } from '@/content/config';
 
 export const dynamic = 'force-dynamic';
 
-const PROMPT_TYPES = ['open', 'slider', 'thisthat', 'doodle', 'photo', 'voice'];
+const PROMPT_TYPES = ['open', 'free', 'slider', 'thisthat', 'doodle', 'photo', 'voice'];
 
 export async function POST(req) {
   const me = await whoIs(req);

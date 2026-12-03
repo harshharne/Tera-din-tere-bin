@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { MoodGlyph, MOODS, Stamp, Star } from './Ornaments';
 import { Taped, AudioDot } from './inputs/Media';
 import { PLAYERS, partnerOf } from '@/content/config';
-import { isMake, verdict, similarity } from '@/lib/score';
+import { isMake, verdict, similarity, forP, labelOf } from '@/lib/score';
 import { api, mediaUrl, buzz } from '@/lib/client';
 import { sfx } from '@/lib/sound';
 
@@ -18,7 +18,7 @@ function Val({ prompt, v, big }) {
   return <span style={{ fontSize: big ? 21 : 18, lineHeight: 1.2, fontStyle: 'italic' }}>{v}</span>;
 }
 
-function Row({ prompt, whoSaid, said, whoGuessed, guessed, v, judgeSlot, override, delay = 0.35 }) {
+function Row({ prompt, whoSaid, said, whoGuessed, guessed, guessed2, v, judgeSlot, override, delay = 0.35 }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderTop: '1.2px solid rgba(43,35,31,.3)' }}>
       <div style={{ padding: '12px 10px 12px 0', display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -28,9 +28,16 @@ function Row({ prompt, whoSaid, said, whoGuessed, guessed, v, judgeSlot, overrid
       <div style={{ padding: '12px 0 12px 12px', borderLeft: '1.2px dashed rgba(43,35,31,.3)', display: 'flex', flexDirection: 'column', gap: 6 }}>
         <span className="hand" style={{ fontSize: 14, color: 'var(--ink-soft)' }}>{whoGuessed} guessed</span>
         <Val prompt={prompt} v={guessed} />
+        {guessed2 != null && guessed2 !== '' && (
+          <span style={{ display: 'flex', gap: 6, alignItems: 'baseline', opacity: 0.75 }}>
+            <span className="hand" style={{ fontSize: 13, color: 'var(--ink-soft)' }}>2nd:</span><Val prompt={prompt} v={guessed2} />
+          </span>
+        )}
         <div style={{ minHeight: 26 }}>{v && v !== 'pending' ? <Stamp v={v} delay={delay} /> : judgeSlot}</div>
         {prompt.type === 'free' && said != null && guessed != null && (
-          <span className="hand" style={{ fontSize: 13, color: 'var(--ink-soft)' }}>{Math.round(similarity(said, guessed) * 100)}% the same words</span>
+          <span className="hand" style={{ fontSize: 13, color: 'var(--ink-soft)' }}>
+            {Math.round(Math.max(similarity(said, guessed), guessed2 ? similarity(said, guessed2) : 0) * 100)}% the same words
+          </span>
         )}
         {override}
       </div>
@@ -50,14 +57,18 @@ function MediaOf({ me, a, name, tilt }) {
   );
 }
 
-function Card({ i, prompt, d, me, judges, onJudge, open, onFlip }) {
+function Card({ i, prompt: raw, d, me, judges, onJudge, open, onFlip }) {
   const meName = 'you';
-  const pName = PLAYERS[partnerOf(me.player)].name;
+  const pid = partnerOf(me.player);
+  const pName = PLAYERS[pid].name;
+  const prompt = raw;
+  const theirP = forP(raw, pid); // the version they answered
+  const myP = forP(raw, me.player); // the version you answered
   const mine = d.mine?.answers?.[prompt.id] || {};
   const theirs = d.partner?.answers?.[prompt.id] || {};
   const make = isMake(prompt);
-  const vAboutThem = verdict(prompt, theirs.self, mine.guess, judges.partner[prompt.id]);
-  const vAboutMe = verdict(prompt, mine.self, theirs.guess, judges.mine[prompt.id]);
+  const vAboutThem = verdict(prompt, theirs.self, mine.guess, judges.partner[prompt.id], mine.guess2);
+  const vAboutMe = verdict(prompt, mine.self, theirs.guess, judges.mine[prompt.id], theirs.guess2);
   const by = prompt.by ? PLAYERS[prompt.by]?.name : null;
 
   return (
@@ -69,7 +80,7 @@ function Card({ i, prompt, d, me, judges, onJudge, open, onFlip }) {
         <div className="hand" style={{ fontSize: 14, color: 'var(--ink-soft)', display: 'flex', justifyContent: 'space-between' }}>
           <span>{String(i + 1).padStart(2, '0')}</span>{by && <span>asked by {by === PLAYERS[me.player].name ? 'you' : by}</span>}
         </div>
-        <h3 style={{ margin: '4px 0 0', fontSize: 22, lineHeight: 1.15, fontWeight: 450, fontVariationSettings: "'SOFT' 100, 'WONK' 1" }}>{prompt.text}</h3>
+        <h3 style={{ margin: '4px 0 0', fontSize: 22, lineHeight: 1.15, fontWeight: 450, fontVariationSettings: "'SOFT' 100, 'WONK' 1" }}>{labelOf(raw, me.player)}</h3>
       </div>
 
       <div style={{ position: 'relative', perspective: 1200, minHeight: 120 }}>
@@ -81,10 +92,10 @@ function Card({ i, prompt, d, me, judges, onJudge, open, onFlip }) {
             </div>
           ) : (
             <>
-              <Row prompt={prompt} whoSaid={pName} said={theirs.self} whoGuessed={meName} guessed={mine.guess} v={vAboutThem}
+              <Row prompt={theirP} whoSaid={pName} said={theirs.self} whoGuessed={meName} guessed={mine.guess} guessed2={mine.guess2} v={vAboutThem}
                 judgeSlot={vAboutThem === 'pending' && <span className="hand" style={{ fontSize: 14, color: 'var(--ink-soft)' }}>{pName} is judging…</span>} />
-              <Row delay={0.75} prompt={prompt} whoSaid={meName} said={mine.self} whoGuessed={pName} guessed={theirs.guess} v={vAboutMe}
-                override={prompt.type === 'free' && vAboutMe !== 'sync' && (
+              <Row delay={0.75} prompt={myP} whoSaid={meName} said={mine.self} whoGuessed={pName} guessed={theirs.guess} guessed2={theirs.guess2} v={vAboutMe}
+                override={prompt.type === 'free' && vAboutMe !== 'sync' && vAboutMe !== 'second' && (
                   <motion.button whileTap={{ scale: 0.92 }} onClick={() => onJudge(prompt.id, 'spot')} className="hand"
                     style={{ fontSize: 14, alignSelf: 'flex-start', textDecoration: 'underline', textUnderlineOffset: 3, color: 'var(--red)' }}>
                     same thing, really ✓

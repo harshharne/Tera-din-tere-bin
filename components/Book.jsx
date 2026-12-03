@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { Arch, Star } from './Ornaments';
 import { Taped, AudioDot } from './inputs/Media';
 import { PLAYERS, partnerOf } from '@/content/config';
-import { isMake, verdict } from '@/lib/score';
+import { isMake, verdict, labelOf } from '@/lib/score';
 import { mediaUrl } from '@/lib/client';
 
 // Every miss becomes something learned. The book is what you keep.
@@ -25,8 +25,8 @@ export default function Book({ me, state, onClose }) {
         if (mine.self?.ref) scraps.push({ d: d.day, who: 'you', a: mine.self, pr });
         continue;
       }
-      const vThem = verdict(pr, theirs.self, mine.guess, d.judges?.partner?.[pr.id]);
-      const vMe = verdict(pr, mine.self, theirs.guess, d.judges?.mine?.[pr.id]);
+      const vThem = verdict(pr, theirs.self, mine.guess, d.judges?.partner?.[pr.id], mine.guess2);
+      const vMe = verdict(pr, mine.self, theirs.guess, d.judges?.mine?.[pr.id], theirs.guess2);
       if (vThem === 'miss' || vThem === 'close') learned.push({ about: 'them', d: d.day, pr, a: theirs.self });
       if (vMe === 'miss' || vMe === 'close') learned.push({ about: 'me', d: d.day, pr, a: mine.self });
     }
@@ -68,7 +68,7 @@ export default function Book({ me, state, onClose }) {
             <motion.div key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}
               style={{ padding: '10px 0', borderBottom: i < list.length - 1 ? '1.2px dashed rgba(43,35,31,.25)' : 0 }}>
               <div className="hand" style={{ fontSize: 14, color: 'var(--ink-soft)' }}>day {l.d}</div>
-              <div style={{ fontSize: 17, lineHeight: 1.25, fontStyle: 'italic' }}>{l.pr.text}</div>
+              <div style={{ fontSize: 17, lineHeight: 1.25, fontStyle: 'italic' }}>{labelOf(l.pr, l.about === 'them' ? pId : me.player)}</div>
               <div className="hand" style={{ fontSize: 22, color: 'var(--red)', lineHeight: 1.25 }}>→ {String(l.a ?? '—')}</div>
             </motion.div>
           ))}
