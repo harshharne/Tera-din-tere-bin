@@ -17,7 +17,7 @@ export const DAYS = [
     day: 1,
     title: 'Pehla Din',
     // played through YouTube's embedded player while you play this day
-    song: { id: 'Vuz9nlFPm20', title: 'Yatra Begins', by: 'Suyash Kelkar & Swapnil Kulkarni', volume: 40 },
+    song: { id: 'Vuz9nlFPm20', title: 'Yatra Begins', artist: 'Suyash Kelkar & Swapnil Kulkarni', volume: 40 },
     prompts: [
       {
         id: 'd1-drama',
@@ -53,7 +53,7 @@ export const DAYS = [
     title: 'Sitare',
     // horoscopes for Fri 4 Dec 2026 — हर्षवर्धन is Cancer ♋, रमा is Aquarius ♒.
     // Prompts with { h, u } show each of you your own version; `label` is what the reveal shows.
-    song: { id: 'GAHlAcsLlJY', title: 'Hoshwalon Ko Khabar Kya', by: 'Jagjit Singh', volume: 40 },
+    song: { id: 'GAHlAcsLlJY', title: 'Hoshwalon Ko Khabar Kya', artist: 'Jagjit Singh', volume: 40 },
     prompts: [
       {
         id: 'd3-obey',

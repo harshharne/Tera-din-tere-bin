@@ -2,6 +2,7 @@ import { whoIs, refuse } from '@/lib/auth';
 import { keys, get, set } from '@/lib/store';
 import { currentDay } from '@/lib/days';
 import { partnerOf, TOTAL_DAYS } from '@/content/config';
+import { youtubeId } from '@/lib/youtube';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,7 +11,7 @@ const PROMPT_TYPES = ['open', 'free', 'slider', 'thisthat', 'doodle', 'photo', '
 export async function POST(req) {
   const me = await whoIs(req);
   if (typeof me !== 'string') return refuse(me);
-  const { day, mood, answers, nextPrompt } = await req.json();
+  const { day, mood, answers, nextPrompt, nextSong } = await req.json();
 
   if (!Number.isInteger(day) || day < 1 || day > TOTAL_DAYS || day > currentDay()) {
     return Response.json({ error: 'that day isn’t open yet' }, { status: 400 });
@@ -46,5 +47,15 @@ export async function POST(req) {
     }
   }
 
-  return Response.json({ ok: true, placedOn });
+  // a song for tomorrow: one each, played after the day's own song
+  let songOn = null;
+  const vid = youtubeId(nextSong);
+  if (vid && day < TOTAL_DAYS) {
+    const d = day + 1;
+    const list = ((await get(keys.songs(d))) || []).filter((x) => x.by !== me);
+    await set(keys.songs(d), [...list, { id: vid, by: me }]);
+    songOn = d;
+  }
+
+  return Response.json({ ok: true, placedOn, songOn });
 }

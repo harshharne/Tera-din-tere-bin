@@ -10,6 +10,7 @@ import { isMake, forP, allowsSecond } from '@/lib/score';
 import { api, upload, loadDraft, saveDraft, clearDraft, buzz, mediaUrl } from '@/lib/client';
 import { sfx } from '@/lib/sound';
 import Song from './Song';
+import { youtubeId } from '@/lib/youtube';
 
 const PANEL = { slider: 'p-blush', pick: 'p-sage', thisthat: 'p-paper', open: 'p-paper', free: 'p-paper', doodle: 'p-paper', photo: 'p-blush', voice: 'p-sage' };
 
@@ -163,7 +164,7 @@ const TOPICS = [
 ];
 const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
 
-function Tomorrow({ next, setNext, onNext }) {
+function Tomorrow({ next, setNext, onNext, song, setSong }) {
   const n = next || { type: 'free', text: '', options: ['', ''] };
   const ok = n.text.trim() && (n.type !== 'thisthat' || (n.options?.[0]?.trim() && n.options?.[1]?.trim()));
   const [deal, setDeal] = useState(() => ({ s: shuffle(STARTERS).slice(0, 3), t: shuffle(TOPICS).slice(0, 5) }));
@@ -207,8 +208,23 @@ function Tomorrow({ next, setNext, onNext }) {
           ))}
         </div>
       )}
+      <div className="p-sage-solid" style={{ border: '1.3px solid var(--line)', padding: '12px 12px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <span className="hand" style={{ fontSize: 16 }}>♪ and tomorrow’s song? <span style={{ color: 'var(--ink-soft)' }}>(optional)</span></span>
+        <input
+          value={song || ''} onChange={(e) => setSong(e.target.value.slice(0, 300) || null)}
+          placeholder="paste a YouTube or YouTube Music link"
+          inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+          className="hand"
+          style={{ fontSize: 17, padding: '9px 12px', border: '1.3px solid var(--line)', background: 'var(--paper)', outline: 'none', width: '100%', minWidth: 0 }}
+        />
+        {song && (
+          <span className="hand" style={{ fontSize: 15, color: youtubeId(song) ? 'var(--ink)' : 'var(--red)' }}>
+            {youtubeId(song) ? '✓ got it — it plays when tomorrow opens' : 'hmm, that doesn’t look like a YouTube link'}
+          </span>
+        )}
+      </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button className="btn ghost" onClick={() => { setNext(null); onNext(); }}>skip</button>
+        <button className="btn ghost" onClick={() => { setNext(null); onNext(); }}>{song && youtubeId(song) ? 'just the song' : 'skip'}</button>
         <button className="btn" disabled={!ok} onClick={onNext}>add it</button>
       </div>
     </div>
@@ -224,6 +240,7 @@ export default function DayFlow({ me, d, onClose, onSealed }) {
   const [mood, setMood] = useState(init.mood ?? null);
   const [answers, setAnswers] = useState(init.answers || {});
   const [next, setNext] = useState(init.next || null);
+  const [nextSong, setNextSong] = useState(init.nextSong || null);
   const [sealing, setSealing] = useState(false);
   const [err, setErr] = useState('');
   const [sure, setSure] = useState(false);
@@ -234,11 +251,11 @@ export default function DayFlow({ me, d, onClose, onSealed }) {
   function startOver() {
     if (!sure) { setSure(true); setTimeout(() => setSure(false), 3000); return; }
     clearDraft(d.day, me.player);
-    setMood(null); setAnswers({}); setNext(null); setDir(-1); setStep(0); setSure(false); setRound((r) => r + 1);
+    setMood(null); setAnswers({}); setNext(null); setNextSong(null); setDir(-1); setStep(0); setSure(false); setRound((r) => r + 1);
     sfx.page();
   }
 
-  useEffect(() => { saveDraft(d.day, me.player, { step, mood, answers, next }); }, [step, mood, answers, next, d.day, me.player]);
+  useEffect(() => { saveDraft(d.day, me.player, { step, mood, answers, next, nextSong }); }, [step, mood, answers, next, nextSong, d.day, me.player]);
 
   const go = (to) => { setDir(to > step ? 1 : -1); setStep(to); };
   const cur = steps[step];
@@ -248,7 +265,7 @@ export default function DayFlow({ me, d, onClose, onSealed }) {
     setSealing(true); setErr(''); buzz([20, 40, 30]); sfx.seal();
     try {
       const nextPrompt = next?.text?.trim() ? next : null;
-      await api(me, 'seal', { day: d.day, mood, answers, nextPrompt });
+      await api(me, 'seal', { day: d.day, mood, answers, nextPrompt, nextSong: youtubeId(nextSong) ? nextSong : null });
       clearDraft(d.day, me.player);
       setTimeout(() => onSealed(d.day), 900);
     } catch (e) {
@@ -314,7 +331,7 @@ export default function DayFlow({ me, d, onClose, onSealed }) {
                 onNext={() => { go(step + 1); buzz(8); sfx.next(); }} />
             )}
 
-            {cur === 'tomorrow' && <Tomorrow next={next} setNext={setNext} onNext={() => { go(step + 1); sfx.next(); }} />}
+            {cur === 'tomorrow' && <Tomorrow next={next} setNext={setNext} song={nextSong} setSong={setNextSong} onNext={() => { go(step + 1); sfx.next(); }} />}
 
             {cur === 'seal' && (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20, paddingTop: 30, textAlign: 'center' }}>
@@ -343,7 +360,7 @@ export default function DayFlow({ me, d, onClose, onSealed }) {
           </motion.div>
         </AnimatePresence>
 
-        {d.song && <Song song={d.song} />}
+        {d.songs?.length > 0 && <Song songs={d.songs} />}
       </div>
     </motion.div>
   );

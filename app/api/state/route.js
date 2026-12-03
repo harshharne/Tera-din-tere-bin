@@ -16,12 +16,12 @@ export async function GET(req) {
 
   const list = [];
   for (let d = 1; d <= TOTAL_DAYS; d++) {
-    list.push(keys.seal(d, me), keys.seal(d, them), keys.judge(d, me), keys.judge(d, them), keys.custom(d));
+    list.push(keys.seal(d, me), keys.seal(d, them), keys.judge(d, me), keys.judge(d, them), keys.custom(d), keys.songs(d));
   }
   const vals = await mget(list);
 
   const days = DAYS.map((c, i) => {
-    const [mySeal, theirSeal, myJudge, theirJudge, custom] = vals.slice(i * 5, i * 5 + 5);
+    const [mySeal, theirSeal, myJudge, theirJudge, custom, added] = vals.slice(i * 6, i * 6 + 6);
     const unlocked = c.day <= today;
     const revealed = !!(mySeal && theirSeal);
     const base = { day: c.day, date: dateOfDay(c.day), unlocked };
@@ -29,7 +29,7 @@ export async function GET(req) {
     return {
       ...base,
       title: c.title,
-      song: c.song || null,
+      songs: [...(c.song ? [c.song] : []), ...(added || [])],
       prompts: [...c.prompts, ...(custom || [])],
       mine: mySeal || null,
       partnerSealed: !!theirSeal,

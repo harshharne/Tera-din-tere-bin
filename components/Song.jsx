@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { duckAmbient, isMuted } from '@/lib/sound';
+import { PLAYERS } from '@/content/config';
 
 // A song for the day, played through YouTube's own embedded player (so the
 // track stays licensed through YouTube). YouTube needs the player to be visible
@@ -26,11 +27,16 @@ function loadYT() {
   return apiPromise;
 }
 
-export default function Song({ song }) {
+// songs: [{ id, title?, by? (player id), volume? }] — the day's own song first, then any added the night before
+export default function Song({ songs }) {
+  const song = songs[0];
+  const ids = songs.map((x) => x.id);
   const host = useRef(null);
   const player = useRef(null);
   const [blocked, setBlocked] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [nowId, setNowId] = useState(song.id);
+  const [liveTitle, setLiveTitle] = useState('');
 
   useEffect(() => {
     let dead = false;
@@ -39,12 +45,13 @@ export default function Song({ song }) {
       player.current = new YT.Player(host.current, {
         videoId: song.id,
         width: 200, height: 200,
-        playerVars: { autoplay: isMuted() ? 0 : 1, loop: 1, playlist: song.id, playsinline: 1, rel: 0, modestbranding: 1 },
+        playerVars: { autoplay: isMuted() ? 0 : 1, loop: 1, playlist: ids.join(','), playsinline: 1, rel: 0, modestbranding: 1 },
         events: {
           onReady: (e) => { e.target.setVolume(song.volume ?? 40); if (!isMuted()) e.target.playVideo(); },
           onStateChange: (e) => {
             const on = e.data === YT.PlayerState.PLAYING;
             setPlaying(on);
+            try { const v = e.target.getVideoData(); if (v?.video_id) { setNowId(v.video_id); setLiveTitle(v.title || ''); } } catch {}
             duckAmbient(on);
           },
           onError: () => { setBlocked(true); duckAmbient(false); },
@@ -52,9 +59,12 @@ export default function Song({ song }) {
       });
     }).catch(() => setBlocked(true));
     return () => { dead = true; duckAmbient(false); try { player.current?.destroy(); } catch {} };
-  }, [song.id, song.volume]);
+  }, [ids.join(','), song.volume]); // eslint-disable-line
 
-  const link = `https://music.youtube.com/watch?v=${song.id}`;
+  const now = songs.find((x) => x.id === nowId) || song;
+  const link = `https://music.youtube.com/watch?v=${now.id}`;
+  const title = now.title || liveTitle || 'a song for today';
+  const credit = now.by ? `added by ${PLAYERS[now.by]?.name || ''}` : now.artist || '';
 
   return (
     <motion.div
@@ -71,8 +81,8 @@ export default function Song({ song }) {
         <div style={{ width: 200, height: 200, background: 'var(--ink)' }}><div ref={host} /></div>
       )}
       <div className="hand" style={{ marginTop: 8, fontSize: 15, lineHeight: 1.2, textAlign: 'center' }}>
-        <span style={{ color: 'var(--red)' }}>{playing ? '♪ playing' : '♪ today’s song'}</span><br />
-        {song.title} <span style={{ color: 'var(--ink-soft)' }}>· {song.by}</span>
+        <span style={{ color: 'var(--red)' }}>{playing ? '♪ playing' : songs.length > 1 ? `♪ today’s songs (${songs.length})` : '♪ today’s song'}</span><br />
+        {title} {credit && <span style={{ color: 'var(--ink-soft)' }}>· {credit}</span>}
       </div>
     </motion.div>
   );
