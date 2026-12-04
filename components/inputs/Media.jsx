@@ -194,7 +194,7 @@ export function AudioDot({ src, fetchSrc, big = false, label }) {
         {label && <span className="hand" style={{ position: 'absolute', top: -18, fontSize: 14, color: 'var(--ink-soft)' }}>{label}</span>}
         <svg viewBox="0 0 200 20" preserveAspectRatio="none" style={{ width: '100%', height: 24 }}>
           <path d="M2 10 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="rgba(43,35,31,.3)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-          <path d="M2 10 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="var(--red)" strokeWidth="2.4" vectorEffect="non-scaling-stroke" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - p} />
+          <path d="M2 10 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="var(--red)" strokeWidth="2.4" vectorEffect="non-scaling-stroke" pathLength="1" strokeDasharray={`${p} 2`} opacity={p > 0 ? 1 : 0} />
         </svg>
       </div>
       {url && <audio ref={a} src={url} preload="auto" onTimeUpdate={(e) => setP(e.target.currentTime / (e.target.duration || 1))} onEnded={() => { setOn(false); setP(0); duckAmbient(false); }} />}

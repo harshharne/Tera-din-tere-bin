@@ -9,7 +9,7 @@
 //   photo    — both send a photo. No guessing.
 //   voice    — both send a voice note (max 60s). No guessing.
 //
-// Days 1–3 are final. Days 4–13 are DRAFTS — we'll rewrite them around who you two are.
+// Days 1–4 are final. Days 5–13 are DRAFTS — we'll rewrite them around who you two are.
 // Each night you can also each leave one prompt for tomorrow from inside the game.
 
 export const DAYS = [
@@ -103,11 +103,44 @@ export const DAYS = [
   },
   {
     day: 4,
-    title: 'Main Character',
+    title: 'Filmy',
+    // Saturday. Romance through a Bollywood lens — playful on the surface, telling underneath.
+    // First voice-note day. No fixed song: whatever either of you adds the night before plays here.
     prompts: [
-      { id: 'd4-song', type: 'open', text: 'My entry song when I walk into a room' },
-      { id: 'd4-ad', type: 'slider', text: 'How likely am I to cry at an ad?', lo: 'stone', hi: 'already crying' },
-      { id: 'd4-tt', type: 'thisthat', text: 'Pick one forever', options: ['Chai', 'Cold coffee'] },
+      {
+        id: 'd4-character',
+        type: 'pick',
+        text: 'The film character I secretly am',
+        options: [
+          'Geet — talks non-stop, zero filter',
+          'Rancho — fixes everyone’s life except mine',
+          'Poo — main character, everyone else is extras',
+          'Bunny — runs from feelings, returns with a speech',
+        ],
+      },
+      {
+        id: 'd4-filmy',
+        type: 'slider',
+        text: 'How filmy am I in real life?',
+        lo: 'documentary',
+        hi: 'slow-mo hair flip',
+      },
+      {
+        id: 'd4-ending',
+        type: 'thisthat',
+        text: 'Our film ends with…',
+        options: ['A run on the railway platform', 'A confession at the airport'],
+      },
+      {
+        id: 'd4-title',
+        type: 'free',
+        text: 'If our story were a film, the title would be…',
+      },
+      {
+        id: 'd4-dialogue',
+        type: 'voice',
+        text: 'Deliver one iconic filmy dialogue. Full drama. Background score optional.',
+      },
     ],
   },
   {
